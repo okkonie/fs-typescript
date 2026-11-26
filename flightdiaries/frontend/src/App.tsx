@@ -10,6 +10,9 @@ function App() {
   const [weather, setWeather] = useState<string>("");
   const [error, setError] = useState<string | undefined>("");
 
+  const visibilities = ["great", "good", "ok", "poor"];
+  const weathers = ["sunny", "rainy", "cloudy", "stormy", "windy"];
+
   useEffect(() => {
     diaryService.getAll().then((diaries) => setDiaries(diaries));
   }, []);
@@ -23,24 +26,27 @@ function App() {
       weather: weather,
     };
 
-    try {
-      diaryService
-        .newDiaryEntry(newEntry)
-        .then((addedDiary) => setDiaries(diaries.concat(addedDiary)));
-
-      setDate("");
-      setVisibility("");
-      setWeather("");
-    } catch (error) {
-      if (axios.isAxiosError(error) && error.response) {
-        setError(error.response.data);
-        setTimeout(() => {
-          setError("");
-        }, 5000);
-      } else {
-        console.log(error);
-      }
-    }
+    diaryService
+      .newDiaryEntry(newEntry)
+      .then((addedDiary) => {
+        setDiaries(diaries.concat(addedDiary));
+        setDate("");
+        setVisibility("");
+        setWeather("");
+      })
+      .catch((error) => {
+        if (axios.isAxiosError(error) && error.response) {
+          setError(
+            "Error: invalid " +
+              error.response.data.error[0].path.map((p: string) => p),
+          );
+          setTimeout(() => {
+            setError("");
+          }, 5000);
+        } else {
+          console.log(error);
+        }
+      });
   };
 
   return (
@@ -52,22 +58,42 @@ function App() {
         <form onSubmit={newDiary}>
           <input
             value={date}
+            type="date"
             onChange={(event) => setDate(event?.target.value)}
-            placeholder="date"
+            name="date"
           />
-          <br />
-          <input
-            value={visibility}
-            onChange={(event) => setVisibility(event?.target.value)}
-            placeholder="visibility"
-          />
-          <br />
-          <input
-            value={weather}
-            onChange={(event) => setWeather(event?.target.value)}
-            placeholder="weather"
-          />
-          <br />
+          <p>
+            visibility:
+            {visibilities.map((v) => (
+              <>
+                <input
+                  id={v}
+                  name={v}
+                  type="radio"
+                  checked={v == visibility}
+                  value={v}
+                  onChange={(event) => setVisibility(event?.target.value)}
+                />
+                <label>{v}</label>
+              </>
+            ))}
+          </p>
+          <p>
+            weather:
+            {weathers.map((w) => (
+              <>
+                <input
+                  id={w}
+                  name={w}
+                  type="radio"
+                  checked={w == weather}
+                  value={w}
+                  onChange={(event) => setWeather(event?.target.value)}
+                />
+                <label>{w}</label>
+              </>
+            ))}
+          </p>
           <button type="submit">add</button>
         </form>
       </div>

@@ -9,7 +9,7 @@ const getAll = () => {
 
 const newDiaryEntry = (entry: NewEntry) => {
   return axios
-    .post<NewEntry>("/api/diaries", entry)
+    .post<DiaryEntry>("/api/diaries", entry)
     .then((response) => response.data);
 };
 
