@@ -27,6 +27,7 @@ interface BaseEntry {
   specialist: string;
   diagnosisCodes?: Array<Diagnosis["code"]>;
 }
+
 enum HealthCheckRating {
   Healthy = 0,
   LowRisk = 1,
@@ -75,5 +76,6 @@ export type Entry =
 type UnionOmit<T, K extends string | number | symbol> = T extends unknown
   ? Omit<T, K>
   : never;
+
 // Define Entry without the 'id' property
 export type PatientFormValues = UnionOmit<Entry, "id">;
