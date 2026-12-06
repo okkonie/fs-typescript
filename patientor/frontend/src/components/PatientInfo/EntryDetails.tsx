@@ -53,6 +53,11 @@ export const EntryDetails = ({ entry, diagnoses }: EntryProps) => {
           </Typography>
           <Typography>{entry.description}</Typography>
           <Typography>diagnose by {entry.specialist}</Typography>
+          {entry.discharge && (
+            <Typography>
+              discharged: {entry.discharge.date} — {entry.discharge.criteria}
+            </Typography>
+          )}
           <List>
             {entry.diagnosisCodes?.map((c) => (
               <ListItem key={c}>
